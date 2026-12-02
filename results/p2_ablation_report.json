@@ -1,0 +1,370 @@
+{
+  "baseline_wall_sec": 21.5303,
+  "full_runtime_speedup": 2.437,
+  "full_runtime_time_reduction_pct": 58.96,
+  "cases": [
+    {
+      "case": "exp1_unorchestrated_baseline",
+      "wall_sec": 21.5303,
+      "sim_kernel_sum_sec": 18.9552,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear0_fp64",
+      "coarse_decomp": [
+        4,
+        1,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 0.0,
+      "within_tolerance": true,
+      "rt_commits": 0,
+      "rt_rollbacks": 0,
+      "rt_io_filtered": 0,
+      "gemm_saved_subgemms": 0,
+      "halo_compressed_bytes": 0,
+      "nan_guard_recomputes": 0,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 7
+    },
+    {
+      "case": "exp2_pilot_orchestration_only",
+      "wall_sec": 19.2071,
+      "sim_kernel_sum_sec": 20.3322,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear0_fp64",
+      "coarse_decomp": [
+        4,
+        1,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 0.0,
+      "within_tolerance": true,
+      "rt_commits": 0,
+      "rt_rollbacks": 0,
+      "rt_io_filtered": 0,
+      "gemm_saved_subgemms": 0,
+      "halo_compressed_bytes": 0,
+      "nan_guard_recomputes": 0,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 7
+    },
+    {
+      "case": "exp3_orch_plus_joint_static",
+      "wall_sec": 8.907,
+      "sim_kernel_sum_sec": 7.9169,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear1_bf16_ozaki",
+      "coarse_decomp": [
+        2,
+        2,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 4.32204e-05,
+      "within_tolerance": true,
+      "rt_commits": 0,
+      "rt_rollbacks": 0,
+      "rt_io_filtered": 0,
+      "gemm_saved_subgemms": 0,
+      "halo_compressed_bytes": 0,
+      "nan_guard_recomputes": 0,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 7
+    },
+    {
+      "case": "exp4_full_agentic_3level_rt",
+      "wall_sec": 8.8359,
+      "sim_kernel_sum_sec": 7.8698,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear1_bf16_ozaki",
+      "coarse_decomp": [
+        2,
+        2,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 3.52971e-05,
+      "within_tolerance": true,
+      "rt_commits": 0,
+      "rt_rollbacks": 1,
+      "rt_io_filtered": 1,
+      "gemm_saved_subgemms": 1008,
+      "halo_compressed_bytes": 0,
+      "nan_guard_recomputes": 0,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 7
+    },
+    {
+      "case": "exp5a_fault_inject_l2_rollback",
+      "wall_sec": 9.3899,
+      "sim_kernel_sum_sec": 8.38,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear0_fp64",
+      "coarse_decomp": [
+        2,
+        2,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 0.00015971,
+      "within_tolerance": true,
+      "rt_commits": 1,
+      "rt_rollbacks": 0,
+      "rt_io_filtered": 1,
+      "gemm_saved_subgemms": 336,
+      "halo_compressed_bytes": 13440672,
+      "nan_guard_recomputes": 0,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 7
+    },
+    {
+      "case": "exp5b_run1_agent_escalate_recovery",
+      "wall_sec": 25.5479,
+      "sim_kernel_sum_sec": 24.0403,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear1_bf16_ozaki",
+      "coarse_decomp": [
+        2,
+        2,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 4.40456e-05,
+      "within_tolerance": true,
+      "rt_commits": 1,
+      "rt_rollbacks": 1,
+      "rt_io_filtered": 1,
+      "gemm_saved_subgemms": 2240,
+      "halo_compressed_bytes": 113324256,
+      "nan_guard_recomputes": 1,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "RETRY_ESCALATE",
+            "branch_tag": null,
+            "spawn_template_id": null,
+            "spawn_params_list": [],
+            "spawn_join_target": null,
+            "retry_target_node": "coarse_cgfdm",
+            "escalate_to_tier": 1,
+            "reason": "Observed rel_error=3.5226e-02 > tol=5.0000e-03; escalating precision tier."
+          }
+        },
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 9
+    },
+    {
+      "case": "exp5b_run2_knowledge_store_learned",
+      "wall_sec": 13.8806,
+      "sim_kernel_sum_sec": 12.743,
+      "completed_nodes_count": 7,
+      "coarse_variant": "cgfdm_gear1_bf16_ozaki",
+      "coarse_decomp": [
+        2,
+        2,
+        1
+      ],
+      "side_calib_variant": "calib_gear0_fp64",
+      "end_to_end_max_rel_error": 1.8643e-05,
+      "within_tolerance": true,
+      "rt_commits": 1,
+      "rt_rollbacks": 0,
+      "rt_io_filtered": 1,
+      "gemm_saved_subgemms": 1008,
+      "halo_compressed_bytes": 92164608,
+      "nan_guard_recomputes": 0,
+      "l3_mutations": [
+        {
+          "agent_node": "agent_judge",
+          "mutation": {
+            "op": "SPAWN",
+            "branch_tag": null,
+            "spawn_template_id": "fine_patch_sim",
+            "spawn_params_list": [
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              },
+              {
+                "nx": 48,
+                "ny": 48,
+                "nz": 32,
+                "nt": 24
+              }
+            ],
+            "spawn_join_target": "post_io_archive",
+            "retry_target_node": null,
+            "escalate_to_tier": 0,
+            "reason": "Surrogate & coarse PGV identified 2 high-gradient fault patches for local refinement."
+          }
+        }
+      ],
+      "total_task_attempts": 7
+    }
+  ]
+}

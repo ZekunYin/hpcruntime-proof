@@ -1,0 +1,51 @@
+{
+  "platform_id": "pengcheng_ascend910",
+  "display_name": "鹏城云脑 NPU 超算 - 华为昇腾 910B/910C (达芬奇 Cube+Vector)",
+  "architecture_type": "npu_davinci",
+  "compiler_macro": "MP_TARGET_ASCEND_BISHENG",
+  "compiler_flags": ["-O3", "-fopenmp"],
+  "supported_storage_types": ["fp64", "fp32", "bf16", "fp16"],
+  "supported_compute_types": ["fp64", "df64", "fp32", "bf16", "fp16"],
+  "fp8_supported": true,
+  "peak_tflops": {
+    "vec_fp64": 2.5,
+    "vec_df64": 9.5,
+    "vec_fp32": 42.0,
+    "vec_bf16": 64.0,
+    "vec_fp16": 84.0,
+    "matrix_bf16": 752.0,
+    "matrix_fp16": 752.0,
+    "matrix_int8_tops": 1504.0
+  },
+  "memory_hierarchy": {
+    "fast_tier_name": "Ascend HBM",
+    "fast_tier_capacity_gb": 128.0,
+    "fast_tier_bw_gbps": 3200.0,
+    "slow_tier_name": "Host Kunpeng DDR",
+    "slow_tier_capacity_gb": 1024.0,
+    "slow_tier_bw_gbps": 300.0
+  },
+  "cast_penalty_ns": {
+    "fp64_to_fp32": 0.120,
+    "fp32_to_bf16": 0.045,
+    "fp32_to_fp16": 0.040,
+    "fp64_to_bf16": 0.150,
+    "fp64_to_fp16": 0.150
+  },
+  "interconnect": {
+    "name": "HCCS + RoCEv2",
+    "node_bw_gbps": 200.0,
+    "latency_us": 1.8
+  },
+  "gemm_tiers_lut_speedup_vs_fp64": {
+    "NATIVE_FP64": 1.0,
+    "CRT_INT8_HIGH": 22.5,
+    "OZAKI_BF16_HIGH": 16.0,
+    "CRT_INT8_MED": 32.0,
+    "OZAKI_FP16_MED": 28.0,
+    "NATIVE_FP32": 12.0,
+    "NATIVE_BF16_ACC32": 115.0,
+    "NATIVE_FP16_ACC32": 118.0
+  },
+  "notes": "原生 FP64 算力极弱，高敏 GEMM 强烈优先路由至 CRT_INT8 或 OZAKI_BF16 以低代高；非矩阵循环优先 BF16/FP32 并重罚 Vector 碎 Cast。"
+}

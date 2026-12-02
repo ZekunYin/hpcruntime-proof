@@ -1,0 +1,9 @@
+build/
+__pycache__/
+*.py[cod]
+*.o
+*.so
+*.a
+*.out
+.DS_Store
+*.swp

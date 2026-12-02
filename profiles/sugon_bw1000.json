@@ -1,0 +1,50 @@
+{
+  "platform_id": "sugon_bw1000",
+  "display_name": "曙光 BW1000 超算 - 海光 C86 + 深算三号 BW1000 DCU (DTK/HIP)",
+  "architecture_type": "dcu_gpgpu",
+  "compiler_macro": "MP_TARGET_SUGON_HIP",
+  "compiler_flags": ["-O3", "--offload-arch=bw1000"],
+  "supported_storage_types": ["fp64", "fp32", "bf16", "fp16"],
+  "supported_compute_types": ["fp64", "fp32", "bf16", "fp16"],
+  "fp8_supported": false,
+  "peak_tflops": {
+    "vec_fp64": 30.0,
+    "vec_fp32": 60.0,
+    "vec_bf16": 120.0,
+    "vec_fp16": 120.0,
+    "matrix_bf16": 480.0,
+    "matrix_fp16": 480.0,
+    "matrix_int8_tops": 960.0
+  },
+  "memory_hierarchy": {
+    "fast_tier_name": "DCU HBM2e",
+    "fast_tier_capacity_gb": 64.0,
+    "fast_tier_bw_gbps": 1600.0,
+    "slow_tier_name": "Host Hygon DDR5 (PCIe)",
+    "slow_tier_capacity_gb": 512.0,
+    "slow_tier_bw_gbps": 64.0
+  },
+  "cast_penalty_ns": {
+    "fp64_to_fp32": 0.030,
+    "fp32_to_bf16": 0.025,
+    "fp32_to_fp16": 0.025,
+    "fp64_to_bf16": 0.055,
+    "fp64_to_fp16": 0.055
+  },
+  "interconnect": {
+    "name": "scaleFabric High-Speed Interconnect",
+    "node_bw_gbps": 100.0,
+    "latency_us": 1.4
+  },
+  "gemm_tiers_lut_speedup_vs_fp64": {
+    "NATIVE_FP64": 1.0,
+    "CRT_INT8_HIGH": 3.40,
+    "OZAKI_BF16_HIGH": 2.65,
+    "CRT_INT8_MED": 4.90,
+    "OZAKI_FP16_MED": 4.20,
+    "NATIVE_FP32": 1.95,
+    "NATIVE_BF16_ACC32": 13.5,
+    "NATIVE_FP16_ACC32": 13.8
+  },
+  "notes": "FP64:FP32:FP16/BF16 算力呈 1:2:16 跃迁，不支持原生 FP8；访存受限 Stencil 重点压缩 HBM2e 流量，GEMM 重点利用 Matrix Core MFMA。"
+}

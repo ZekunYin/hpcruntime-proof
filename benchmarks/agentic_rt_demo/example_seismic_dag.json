@@ -1,0 +1,204 @@
+{
+  "workflow_id": "demo_seismic_agentic",
+  "name": "三维曲网格地震波模拟 + AI 初筛 + Agent 动态局部加密工作流",
+  "eps_total": 0.005,
+  "deadline_sec": 120.0,
+  "pilot_max_cores": 12,
+  "pilot_max_ranks": 4,
+  "nodes": [
+    {
+      "node_id": "ai_screen",
+      "kind": "AI_TASK",
+      "title": "谱神经算子断层不确定度初筛",
+      "command": [
+        "python3",
+        "benchmarks/agentic_rt_demo/agentic_nodes.py",
+        "--role", "ai_screen",
+        "--fault-zones", "3",
+        "--result-json", "{RESULT_JSON}"
+      ],
+      "est_base_sec": 0.12,
+      "min_ranks": 1,
+      "max_ranks": 1,
+      "min_threads": 1,
+      "max_threads": 2
+    },
+    {
+      "node_id": "side_calib",
+      "kind": "HPC_SIM",
+      "title": "非关键路径台站基线标定（高松弛分支）",
+      "command": [
+        "python3",
+        "benchmarks/agentic_rt_demo/agentic_nodes.py",
+        "--role", "side_calib",
+        "--result-json", "{RESULT_JSON}"
+      ],
+      "variants": [
+        {
+          "variant_id": "calib_gear0_fp64",
+          "precision_tier": 0,
+          "label": "FP64 精确标定",
+          "extra_args": ["--tier", "0"],
+          "rel_error_bound": 0.0,
+          "speedup_vs_gear0": 1.0
+        },
+        {
+          "variant_id": "calib_gear1_fp16",
+          "precision_tier": 1,
+          "label": "FP16 近似标定",
+          "extra_args": ["--tier", "1"],
+          "rel_error_bound": 0.0035,
+          "speedup_vs_gear0": 1.8
+        }
+      ],
+      "workload": {"nx": 32, "ny": 32, "nz": 32, "nt": 20},
+      "est_base_sec": 0.10,
+      "min_ranks": 1,
+      "max_ranks": 1,
+      "min_threads": 1,
+      "max_threads": 2,
+      "error_weight": 0.5
+    },
+    {
+      "node_id": "coarse_cgfdm",
+      "kind": "HPC_SIM",
+      "title": "主三维曲网格波场模拟 + 模态矩阵重建 (MPI)",
+      "command": [
+        "build/hpc_rt/mpi_cgfdm_rt_node",
+        "--nx", "96", "--ny", "96", "--nz", "48", "--nt", "72",
+        "--result-json", "{RESULT_JSON}"
+      ],
+      "variants": [
+        {
+          "variant_id": "cgfdm_gear0_fp64",
+          "precision_tier": 0,
+          "label": "全双精度 FP64 保守档",
+          "extra_args": ["--tier", "0"],
+          "rel_error_bound": 0.0,
+          "speedup_vs_gear0": 1.0,
+          "init_gemm_mode": 1,
+          "init_aux_gear": 0,
+          "max_aux_gear": 1,
+          "output_dtype": "fp64"
+        },
+        {
+          "variant_id": "cgfdm_gear1_bf16_ozaki",
+          "precision_tier": 1,
+          "label": "BF16 度量 + 自适应矩阵路由混精档",
+          "extra_args": ["--tier", "1"],
+          "rel_error_bound": 0.0012,
+          "speedup_vs_gear0": 1.95,
+          "init_gemm_mode": 0,
+          "init_aux_gear": 0,
+          "max_aux_gear": 2,
+          "output_dtype": "fp32"
+        }
+      ],
+      "workload": {"nx": 96, "ny": 96, "nz": 48, "nt": 72, "gemm_n": 96, "max_modulus": 72000.0},
+      "min_ranks": 4,
+      "max_ranks": 4,
+      "min_threads": 1,
+      "max_threads": 2,
+      "est_base_sec": 1.60,
+      "error_weight": 1.0,
+      "use_mpi": true,
+      "use_runtime_agent": true,
+      "metadata": {
+        "epoch_stride": 8,
+        "user_knob0_name": "stencil_aux_gear",
+        "scripted_trials": [
+          {"label": "inject_slow_gear2", "knob": "stencil_aux_gear", "scope": 0, "value": 2},
+          {"label": "straggler_fast_bf16", "knob": "stencil_aux_gear", "scope": 1, "value": 1}
+        ]
+      }
+    },
+    {
+      "node_id": "agent_judge",
+      "kind": "AGENT_CTRL",
+      "title": "物理误差与断层梯度智能体控制器",
+      "command": [
+        "python3",
+        "benchmarks/agentic_rt_demo/agentic_nodes.py",
+        "--role", "agent_ctrl",
+        "--mode", "spawn_refine",
+        "--logs-dir", "{WORK_DIR}/task_logs",
+        "--eps-tol", "0.005",
+        "--result-json", "{RESULT_JSON}"
+      ],
+      "est_base_sec": 0.05,
+      "min_ranks": 1,
+      "max_ranks": 1,
+      "min_threads": 1,
+      "max_threads": 1
+    },
+    {
+      "node_id": "post_io_archive",
+      "kind": "DATA_IO",
+      "title": "波场结果归档与端到端精度核验",
+      "command": [
+        "python3",
+        "benchmarks/agentic_rt_demo/agentic_nodes.py",
+        "--role", "post_archive",
+        "--logs-dir", "{WORK_DIR}/task_logs",
+        "--eps-tol", "0.005",
+        "--result-json", "{RESULT_JSON}"
+      ],
+      "est_base_sec": 0.05,
+      "min_ranks": 1,
+      "max_ranks": 1,
+      "min_threads": 1,
+      "max_threads": 2
+    }
+  ],
+  "edges": [
+    {"src": "ai_screen", "dst": "coarse_cgfdm", "data_key": "fault_priors", "est_bytes": 131072, "preferred_dtype": "bf16"},
+    {"src": "ai_screen", "dst": "side_calib", "data_key": "station_priors", "est_bytes": 32768, "preferred_dtype": "fp64"},
+    {"src": "coarse_cgfdm", "dst": "agent_judge", "data_key": "coarse_wavefield", "est_bytes": 524288, "preferred_dtype": "bf16"},
+    {"src": "side_calib", "dst": "post_io_archive", "data_key": "calib_factors", "est_bytes": 16384, "preferred_dtype": "fp64"},
+    {"src": "agent_judge", "dst": "post_io_archive", "data_key": "ctrl_summary", "est_bytes": 4096, "preferred_dtype": "fp32"}
+  ],
+  "spawn_templates": {
+    "fine_patch_sim": {
+      "node_id": "fine_patch_sim",
+      "kind": "HPC_SIM",
+      "title": "局部强震断层加密子模拟",
+      "command": [
+        "build/hpc_rt/mpi_cgfdm_rt_node",
+        "--result-json", "{RESULT_JSON}"
+      ],
+      "variants": [
+        {
+          "variant_id": "patch_gear0_fp64",
+          "precision_tier": 0,
+          "label": "加密子区 FP64",
+          "extra_args": ["--tier", "0"],
+          "rel_error_bound": 0.0,
+          "speedup_vs_gear0": 1.0,
+          "init_gemm_mode": 1,
+          "init_aux_gear": 0,
+          "max_aux_gear": 1
+        },
+        {
+          "variant_id": "patch_gear1_bf16",
+          "precision_tier": 1,
+          "label": "加密子区 BF16 混精",
+          "extra_args": ["--tier", "1"],
+          "rel_error_bound": 0.001,
+          "speedup_vs_gear0": 1.85,
+          "init_gemm_mode": 0,
+          "init_aux_gear": 1,
+          "max_aux_gear": 1
+        }
+      ],
+      "workload": {"nx": 48, "ny": 48, "nz": 32, "nt": 24, "gemm_n": 96, "max_modulus": 72000.0},
+      "min_ranks": 2,
+      "max_ranks": 2,
+      "min_threads": 1,
+      "max_threads": 2,
+      "est_base_sec": 0.40,
+      "use_mpi": true,
+      "use_runtime_agent": true,
+      "metadata": {"epoch_stride": 6, "user_knob0_name": "stencil_aux_gear"}
+    }
+  }
+}

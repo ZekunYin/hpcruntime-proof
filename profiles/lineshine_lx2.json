@@ -1,0 +1,50 @@
+{
+  "platform_id": "lineshine_lx2",
+  "display_name": "深圳超算 LineShine (灵晟) - 国产定制 Armv9 LX2 (304核 SVE+SME)",
+  "architecture_type": "cpu_online_accel",
+  "compiler_macro": "MP_TARGET_LINESHINE_ARM",
+  "compiler_flags": ["-O3", "-fopenmp", "-march=armv9-a+sve+sme+bf16+fp16"],
+  "supported_storage_types": ["fp64", "fp32", "bf16", "fp16"],
+  "supported_compute_types": ["fp64", "fp32", "bf16", "fp16"],
+  "fp8_supported": false,
+  "peak_tflops": {
+    "vec_fp64": 60.3,
+    "vec_fp32": 120.6,
+    "vec_bf16": 241.2,
+    "vec_fp16": 241.2,
+    "matrix_bf16": 241.2,
+    "matrix_fp16": 241.2,
+    "matrix_int8_tops": 482.4
+  },
+  "memory_hierarchy": {
+    "fast_tier_name": "On-Package HBM (SDMA)",
+    "fast_tier_capacity_gb": 32.0,
+    "fast_tier_bw_gbps": 3600.0,
+    "slow_tier_name": "Off-Package DDR5",
+    "slow_tier_capacity_gb": 512.0,
+    "slow_tier_bw_gbps": 460.0
+  },
+  "cast_penalty_ns": {
+    "fp64_to_fp32": 0.015,
+    "fp32_to_bf16": 0.020,
+    "fp32_to_fp16": 0.020,
+    "fp64_to_bf16": 0.035,
+    "fp64_to_fp16": 0.035
+  },
+  "interconnect": {
+    "name": "LingQi Dual-Plane Multi-Rail",
+    "node_bw_gbps": 100.0,
+    "latency_us": 1.1
+  },
+  "gemm_tiers_lut_speedup_vs_fp64": {
+    "NATIVE_FP64": 1.0,
+    "CRT_INT8_HIGH": 1.65,
+    "OZAKI_BF16_HIGH": 1.35,
+    "CRT_INT8_MED": 2.30,
+    "OZAKI_FP16_MED": 2.15,
+    "NATIVE_FP32": 1.95,
+    "NATIVE_BF16_ACC32": 3.70,
+    "NATIVE_FP16_ACC32": 3.75
+  },
+  "notes": "重点捕捉单节点热工作集压缩至 <= 32GB 片上 HBM 的带宽阶跃收益，以及 SVE 通道倍增与 SME 外积矩阵加速。"
+}
